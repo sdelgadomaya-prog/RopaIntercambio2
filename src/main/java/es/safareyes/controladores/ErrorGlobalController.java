@@ -1,7 +1,7 @@
 package es.safareyes.controladores;
 
 import es.safareyes.excepciones.ElementoNoEncontrado;
-
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -86,4 +86,21 @@ public class ErrorGlobalController {
         problema.setProperty("timestamp", LocalDateTime.now());
         return problema;
     }
+
+
+    // ERROR 405 - Método HTTP no permitido
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ProblemDetail metodoNoPermitido(
+            HttpRequestMethodNotSupportedException e) {
+
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "El método " + e.getMethod() +
+                        " no está permitido en esta ruta");
+
+        problema.setTitle("Método no permitido");
+        problema.setProperty("timestamp", LocalDateTime.now());
+        return problema;
+    }
+
 }

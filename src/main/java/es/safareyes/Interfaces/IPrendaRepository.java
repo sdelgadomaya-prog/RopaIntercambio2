@@ -4,6 +4,8 @@ import es.safareyes.dtos.ConsultaPrendaDetalleProyeccion;
 import es.safareyes.dtos.ConsultaPrendasPagProyeccion;
 import es.safareyes.dtos.InformeActividadProyeccion;
 import es.safareyes.modelos.Prenda;
+
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,7 +18,10 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface IPrendaRepository extends JpaRepository<Prenda, Long> {
+public interface IPrendaRepository
+        extends JpaRepository<Prenda, Long>,
+        JpaSpecificationExecutor<Prenda> {
+
 
 
     //1ºconsulta

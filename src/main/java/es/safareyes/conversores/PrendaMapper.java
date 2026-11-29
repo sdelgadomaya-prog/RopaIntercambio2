@@ -24,6 +24,13 @@ public interface PrendaMapper {
     //convertimos una prenda del listado a DTO
     PrendaDTO toDTO(ConsultaPrendasPagProyeccion prenda);
 
+    // Convertir una entidad Prenda en un DTO
+    @Mapping(target = "categoria", source = "categoria.nombre")
+    @Mapping(target = "propietaria", source = "perfil.nombre")
+    @Mapping(target = "ciudad", source = "perfil.ciudad")
+    PrendaDTO toDTO(Prenda prenda);
+
+
     //una lista de prendas a DTOs
     List<PrendaDTO> toDTO(
             List<ConsultaPrendasPagProyeccion> prendas);

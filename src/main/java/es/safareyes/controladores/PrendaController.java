@@ -24,16 +24,33 @@ import java.net.URI;
 public class PrendaController {
     private PrendaService service;
 
+
     // 1. GET - Listar prendas con filtros y paginación
     @GetMapping
     public ResponseEntity<Page<PrendaDTO>> consultarPrendas(
             @RequestParam(required = false) Long categoria,
             @RequestParam(required = false) String texto,
             @RequestParam(required = false) String talla,
+            @RequestParam(required = false) String estado,
+            @RequestParam(required = false) Long idEstilo,
+            @RequestParam(required = false) String ciudad,
+            @RequestParam(required = false) String modalidad,
             @PageableDefault(size = 10) Pageable pageable) {
+
         return ResponseEntity.ok(
-                service.consultarPrendas(categoria, texto, talla, pageable));
+                service.consultarPrendas(
+                        categoria,
+                        texto,
+                        talla,
+                        estado,
+                        idEstilo,
+                        ciudad,
+                        modalidad,
+                        pageable
+                )
+        );
     }
+
 
     // 2. GET - Consultar detalle de una prenda
     @GetMapping("/{id}")

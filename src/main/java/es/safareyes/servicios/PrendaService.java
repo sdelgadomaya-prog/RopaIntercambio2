@@ -40,20 +40,46 @@ public class PrendaService {
     private final ISolicitudRepository solicitudRepository;
     private final IFotoRepository fotoRepository;
 
-    // 1. GET - Listar prendas
+
+    // 1. GET - Listar prendas con filtros
     public Page<PrendaDTO> consultarPrendas(
             Long categoria,
             String texto,
             String talla,
+            String estado,
+            Long idEstilo,
+            String ciudad,
+            String modalidad,
             Pageable pageable) {
 
-        Page<ConsultaPrendasPagProyeccion> prendas =
-                repository.obtenerPrendasPaginadas(
-                        categoria, texto, talla, pageable
-                );
+        //comprobar que la modalidad sea válida
+        if (modalidad != null && !modalidad.isBlank()
+                && !modalidad.equalsIgnoreCase("PRESTAMO")
+                && !modalidad.equalsIgnoreCase("INTERCAMBIO")) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La modalidad debe ser PRESTAMO o INTERCAMBIO"
+            );
+        }
+
+        //buscar prendas con todos los filtros
+        Page<Prenda> prendas = repository.findAll(
+                FiltrosPrenda.buscarPrendas(
+                        categoria,
+                        texto,
+                        talla,
+                        estado,
+                        idEstilo,
+                        ciudad,
+                        modalidad),
+                pageable
+        );
+
+        //convertir el resultado a DTO
         return prendas.map(mapper::toDTO);
     }
-
+    
     // 2. GET - Consultar detalle de una prenda
     public PrendaDetalleDTO consultarDetalle(Long id) {
         return repository.obtenerDetallePrenda(id)
