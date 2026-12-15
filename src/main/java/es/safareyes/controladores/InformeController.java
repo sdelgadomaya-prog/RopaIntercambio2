@@ -5,7 +5,7 @@ import es.safareyes.dtos.InformeActividadProyeccion;
 import es.safareyes.excepciones.ElementoNoEncontrado;
 import es.safareyes.modelos.Usuario;
 import es.safareyes.servicios.InformeService;
-
+import org.springframework.security.access.prepost.PreAuthorize;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -24,6 +24,7 @@ public class InformeController {
     private final InformeService informeService;
     private final IUsuarioRepository usuarioRepository;
 
+    @PreAuthorize("hasAnyRole('ADMIN','MODERADOR') and @accesoService.esUsuarioActual(#p0, authentication)")
     //16. GET - Consultar informe de actividad
     @GetMapping("/actividad")
     public ResponseEntity<List<InformeActividadProyeccion>> consultarActividad(

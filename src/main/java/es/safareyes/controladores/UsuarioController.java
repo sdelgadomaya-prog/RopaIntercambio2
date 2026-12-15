@@ -4,7 +4,7 @@ import es.safareyes.dtos.PerfilDTO;
 import es.safareyes.dtos.EditarPerfilDTO;
 import es.safareyes.dtos.PerfilAfinDTO;
 import es.safareyes.servicios.PerfilService;
-
+import org.springframework.security.access.prepost.PreAuthorize;
 import es.safareyes.dtos.RegistroUsuarioDTO;
 import es.safareyes.servicios.RegistroService;
 import jakarta.validation.Valid;
@@ -28,6 +28,7 @@ public class UsuarioController {
         return ResponseEntity.ok(service.consultarPerfil(id));
     }
 
+    @PreAuthorize("@accesoService.esUsuarioActual(#p0, authentication)")
     // 8. PUT - Editar mi perfil
     @PutMapping("/me")
     public ResponseEntity<Void> editarMiPerfil(@RequestParam Long idUsuario, @Valid @RequestBody EditarPerfilDTO dto) {
@@ -35,6 +36,7 @@ public class UsuarioController {
         return ResponseEntity.noContent().build();
     }
 
+    @PreAuthorize("@accesoService.esUsuarioActual(#p0, authentication)")
     // 9. GET - Consultar perfiles afines
     @GetMapping("/afines")
     public ResponseEntity<List<PerfilAfinDTO>> consultarAfines(@RequestParam Long idUsuario) {
@@ -44,8 +46,7 @@ public class UsuarioController {
 
     //registrar un nuevo usuario
     @PostMapping("/registro")
-    public ResponseEntity<Long> registrarUsuario(
-            @Valid @RequestBody RegistroUsuarioDTO dto) {
+    public ResponseEntity<Long> registrarUsuario(@Valid @RequestBody RegistroUsuarioDTO dto) {
         Long id = registroService.registrar(dto);
         return ResponseEntity.status(201).body(id);
     }

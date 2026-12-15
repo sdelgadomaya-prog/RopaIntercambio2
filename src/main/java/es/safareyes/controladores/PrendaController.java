@@ -5,7 +5,7 @@ import es.safareyes.dtos.PrendaDetalleDTO;
 import es.safareyes.dtos.CrearPrendaDTO;
 import es.safareyes.dtos.EditarPrendaDTO;
 import es.safareyes.servicios.PrendaService;
-
+import org.springframework.security.access.prepost.PreAuthorize;
 import es.safareyes.dtos.AgregarFotoDTO;
 import org.springframework.http.HttpStatus;
 import jakarta.validation.Valid;
@@ -62,6 +62,7 @@ public class PrendaController {
 
     // 3. POST - Crear una prenda
     @PostMapping
+    @PreAuthorize("@accesoService.esPerfilActual(#p0.idPerfil(), authentication)")
     public ResponseEntity<PrendaCreadaDTO> crearPrenda(
             @Valid @RequestBody CrearPrendaDTO dto) {
 
@@ -76,6 +77,7 @@ public class PrendaController {
 
     // 4. PUT - Modificar una prenda
     @PutMapping("/{id}")
+    @PreAuthorize("@accesoService.esPropietarioPrenda(#p0, authentication)")
     public ResponseEntity<Void> editarPrenda(
             @PathVariable Long id,
             @Valid @RequestBody EditarPrendaDTO dto) {
@@ -84,6 +86,7 @@ public class PrendaController {
     }
 
     // 5. DELETE - Retirar una prenda
+    @PreAuthorize("@accesoService.esPropietarioPrenda(#p0, authentication)")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> retirarPrenda(
             @PathVariable Long id) {
@@ -93,6 +96,7 @@ public class PrendaController {
 
     // Añadir una fotografía a una prenda
     @PostMapping("/{id}/fotos")
+    @PreAuthorize("@accesoService.esPropietarioPrenda(#p0, authentication)")
     public ResponseEntity<Void> agregarFoto(
             @PathVariable Long id,
             @Valid @RequestBody AgregarFotoDTO dto) {

@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import es.safareyes.dtos.EnviarMensajeDTO;
 import es.safareyes.servicios.MensajeService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.Map;
 import es.safareyes.dtos.CambiarEstadoSolicitudDTO;
 import es.safareyes.dtos.SolicitudDTO;
@@ -29,7 +30,9 @@ public class SolicitudController {
     private final MensajeService mensajeService;
     private final ValoracionService valoracionService;
 
+
     // 10. POST - Crear una solicitud
+    @PreAuthorize("hasRole('USUARIO') and @accesoService.esUsuarioActual(#p0, authentication)")
     @PostMapping
     public ResponseEntity<SolicitudDTO> crearSolicitud(
             @RequestParam Long idUsuario,
@@ -39,6 +42,7 @@ public class SolicitudController {
     }
 
     // 11. GET - Consultar solicitudes enviadas o recibidas
+    @PreAuthorize("hasRole('USUARIO') and @accesoService.esUsuarioActual(#p0, authentication)")
     @GetMapping
     public ResponseEntity<List<ConsultaSolicitudProyeccion>> consultarSolicitudes(
             @RequestParam Long idUsuario,
@@ -47,7 +51,10 @@ public class SolicitudController {
         return ResponseEntity.ok(service.consultarSolicitudes(idUsuario, bandeja, estado));
     }
 
+
+
     // 12. PATCH - Cambiar estado de una solicitud
+    @PreAuthorize("hasRole('USUARIO') and @accesoService.esUsuarioActual(#p1, authentication)")
     @PatchMapping("/{id}/estado")
     public ResponseEntity<SolicitudDTO> cambiarEstado(
             @PathVariable Long id,
@@ -58,7 +65,10 @@ public class SolicitudController {
         return ResponseEntity.ok(resultado);
     }
 
+
+
     // 13. POST - Enviar mensaje
+    @PreAuthorize("hasRole('USUARIO') and @accesoService.esUsuarioActual(#p1, authentication)")
     @PostMapping("/{id}/mensajes")
     public ResponseEntity<Map<String, Object>> enviarMensaje(
             @PathVariable Long id,
@@ -72,7 +82,10 @@ public class SolicitudController {
                 ));
     }
 
+
+
     // 14. GET - Consultar mensajes de una solicitud
+    @PreAuthorize("hasRole('USUARIO') and @accesoService.esUsuarioActual(#p1, authentication)")
     @GetMapping("/{id}/mensajes")
     public ResponseEntity<Page<ConsultarMensajeDTO>> consultarMensajes(
             @PathVariable Long id,
@@ -83,7 +96,10 @@ public class SolicitudController {
         return ResponseEntity.ok(mensajes);
     }
 
+
+
     // 15. POST - Crear una valoración
+    @PreAuthorize("hasRole('USUARIO') and @accesoService.esUsuarioActual(#p1, authentication)")
     @PostMapping("/{id}/valoraciones")
     public ResponseEntity<Map<String, Object>> crearValoracion(
             @PathVariable Long id,

@@ -12,6 +12,7 @@ import java.util.Optional;
 
 public interface IPerfilRepository extends JpaRepository<Perfil, Long> {
     Optional<Perfil> findByEmail(String email);
+    Optional<Perfil> findByEmailIgnoreCase(String email);
     // Comprobar si el correo ya está registrado
     boolean existsByEmailIgnoreCase(String email);
     Optional<Perfil> findByUsuarioId(Long idUsuario);
