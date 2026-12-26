@@ -16,6 +16,7 @@ public record PrendaDetalleDTO(
         String propietario,
         Double mediaPuntuacion,
         Long numValoraciones,
+        Long idFoto,
         String fotos) {
 }
 

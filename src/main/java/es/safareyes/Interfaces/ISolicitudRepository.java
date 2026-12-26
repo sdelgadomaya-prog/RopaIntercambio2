@@ -24,8 +24,12 @@ public interface ISolicitudRepository
                     "  s.fecha_inicio AS \"fechaInicio\", " +
                     "  s.fecha_fin AS \"fechaFin\", " +
                     "  s.id_perfil_origen AS \"idPerfilOrigen\", " +
-                    "  s.id_perfil_destino AS \"idPerfilDestino\" " +
+
+                    "  s.id_perfil_destino AS \"idPerfilDestino\", " +
+                    "  CONCAT_WS(' ', p.nombre, p.apellido1, p.apellido2) AS \"nombrePersona\" " +
                     "FROM solicitudes s " +
+                    "JOIN perfil p ON p.id_perfil = s.id_perfil_destino " +
+
                     "WHERE s.id_perfil_origen = :idPerfil " +
                     "  AND (CAST(:estado AS VARCHAR) IS NULL OR s.estado = CAST(:estado AS VARCHAR)) " +
                     "ORDER BY s.fecha_creacion DESC")
@@ -45,8 +49,12 @@ public interface ISolicitudRepository
                     "  s.fecha_inicio AS \"fechaInicio\", " +
                     "  s.fecha_fin AS \"fechaFin\", " +
                     "  s.id_perfil_origen AS \"idPerfilOrigen\", " +
-                    "  s.id_perfil_destino AS \"idPerfilDestino\" " +
+
+                    "  s.id_perfil_destino AS \"idPerfilDestino\", " +
+                    "  CONCAT_WS(' ', p.nombre, p.apellido1, p.apellido2) AS \"nombrePersona\" " +
                     "FROM solicitudes s " +
+                    "JOIN perfil p ON p.id_perfil = s.id_perfil_origen " +
+
                     "WHERE s.id_perfil_destino = :idPerfil " +
                     "  AND (CAST(:estado AS VARCHAR) IS NULL OR s.estado = CAST(:estado AS VARCHAR)) " +
                     "ORDER BY s.fecha_creacion DESC")

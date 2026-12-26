@@ -5,6 +5,7 @@ import es.safareyes.dtos.PrendaDetalleDTO;
 import es.safareyes.dtos.CrearPrendaDTO;
 import es.safareyes.dtos.EditarPrendaDTO;
 import es.safareyes.servicios.PrendaService;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import es.safareyes.dtos.AgregarFotoDTO;
 import org.springframework.http.HttpStatus;
@@ -15,8 +16,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/prendas")
@@ -51,6 +55,17 @@ public class PrendaController {
         );
     }
 
+
+    // GET - Consultar mis prendas
+    @GetMapping("/mias/{idPerfil}")
+    @PreAuthorize("@accesoService.esPerfilActual(#p0, authentication)")
+    public ResponseEntity<List<PrendaDTO>> consultarMisPrendas(
+            @PathVariable Long idPerfil) {
+
+        return ResponseEntity.ok(
+                service.consultarMisPrendas(idPerfil)
+        );
+    }
 
     // 2. GET - Consultar detalle de una prenda
     @GetMapping("/{id}")
@@ -95,16 +110,18 @@ public class PrendaController {
     }
 
     // Añadir una fotografía a una prenda
-    @PostMapping("/{id}/fotos")
+
+    @PostMapping(
+            value = "/{id}/fotos",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("@accesoService.esPropietarioPrenda(#p0, authentication)")
     public ResponseEntity<Void> agregarFoto(
             @PathVariable Long id,
-            @Valid @RequestBody AgregarFotoDTO dto) {
+            @RequestParam("archivo") MultipartFile archivo)
+            throws IOException {
 
-        service.agregarFoto(id, dto.url());
+        service.agregarFoto(id, archivo);
 
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
-
-
 }

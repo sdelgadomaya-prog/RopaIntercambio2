@@ -1,5 +1,7 @@
+
 package es.safareyes.dtos;
 import java.time.LocalDateTime;
+
 public record PrendaDTO(
         Long idPrenda,
         String titulo,
@@ -11,5 +13,7 @@ public record PrendaDTO(
         String ciudad,
         Boolean permitePrestamo,
         Boolean permiteIntercambio,
-        LocalDateTime fechaPublicacion) {
+        LocalDateTime fechaPublicacion,
+        Long idFoto
+) {
 }

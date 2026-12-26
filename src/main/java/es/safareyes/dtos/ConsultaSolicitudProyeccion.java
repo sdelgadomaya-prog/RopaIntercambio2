@@ -11,4 +11,6 @@ public interface ConsultaSolicitudProyeccion {
     LocalDate getFechaFin();
     Long getIdPerfilOrigen();
     Long getIdPerfilDestino();
+    String getNombrePersona();
+
 }

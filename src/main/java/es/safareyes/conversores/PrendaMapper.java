@@ -22,13 +22,17 @@ import java.util.List;
 public interface PrendaMapper {
 
     //convertimos una prenda del listado a DTO
+    @Mapping(target = "idFoto", ignore = true)
     PrendaDTO toDTO(ConsultaPrendasPagProyeccion prenda);
 
     // Convertir una entidad Prenda en un DTO
     @Mapping(target = "categoria", source = "categoria.nombre")
     @Mapping(target = "propietaria", source = "perfil.nombre")
     @Mapping(target = "ciudad", source = "perfil.ciudad")
+    @Mapping(target = "idFoto", expression =
+            "java(prenda.getFotos().isEmpty() ? null : prenda.getFotos().get(0).getIdFoto())")
     PrendaDTO toDTO(Prenda prenda);
+
 
 
     //una lista de prendas a DTOs

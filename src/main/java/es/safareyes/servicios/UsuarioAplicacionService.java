@@ -55,6 +55,11 @@ public class UsuarioAplicacionService implements UserDetailsService {
     @Transactional(readOnly = true)
     public LoginResponse login(LoginDTO dto) {
 
+        System.out.println("EMAIL RECIBIDO: [" + dto.getEmail() + "]");
+
+        System.out.println("PERFIL ENCONTRADO: " +
+                perfilRepository.findByEmailIgnoreCase(dto.getEmail().trim()).isPresent());
+
         UserDetails usuario;
 
         try {
@@ -86,12 +91,15 @@ public class UsuarioAplicacionService implements UserDetailsService {
         try {
             String token = jwtService.generarToken(usuario);
 
+
             return new LoginResponse(
                     token,
                     "Bearer",
                     3600,
-                    perfil.getIdPerfil()
+                    perfil.getIdPerfil(),
+                    perfil.getUsuario().getId()
             );
+
 
         } catch (JwtException | IllegalArgumentException e) {
             throw new ResponseStatusException(

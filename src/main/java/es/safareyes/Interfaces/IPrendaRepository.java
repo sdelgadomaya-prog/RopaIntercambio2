@@ -3,6 +3,7 @@ package es.safareyes.Interfaces;
 import es.safareyes.dtos.ConsultaPrendaDetalleProyeccion;
 import es.safareyes.dtos.ConsultaPrendasPagProyeccion;
 import es.safareyes.dtos.InformeActividadProyeccion;
+import es.safareyes.modelos.EstadoPublicacionPrenda;
 import es.safareyes.modelos.Prenda;
 
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -22,7 +23,10 @@ public interface IPrendaRepository
         extends JpaRepository<Prenda, Long>,
         JpaSpecificationExecutor<Prenda> {
 
-
+    List<Prenda> findByPerfil_IdPerfilAndEstadoPublicacionNot(
+            Long idPerfil,
+            EstadoPublicacionPrenda estado
+    );
 
     //1ºconsulta
     @Query(nativeQuery = true, value = """
@@ -82,6 +86,11 @@ public interface IPrendaRepository
                         "     FROM valoraciones v WHERE v.id_perfil_destino = p.id_perfil) AS \"mediaPuntuacion\", " +
                         "  (SELECT COUNT(*) FROM valoraciones v " +
                         "     WHERE v.id_perfil_destino = p.id_perfil) AS \"numValoraciones\", " +
+                        "  (SELECT f.id_foto " +
+                        "     FROM foto f " +
+                        "     WHERE f.id_prenda = pr.id_prenda " +
+                        "     ORDER BY f.orden ASC, f.id_foto ASC " +
+                        "     LIMIT 1) AS \"idFoto\", " +
                         "  (SELECT STRING_AGG(f.url, ', ' ORDER BY f.orden) " +
                         "     FROM foto f WHERE f.id_prenda = pr.id_prenda) AS \"fotos\" " +
                         "FROM prenda pr " +

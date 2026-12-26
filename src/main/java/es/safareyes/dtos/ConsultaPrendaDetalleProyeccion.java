@@ -16,5 +16,7 @@ public interface ConsultaPrendaDetalleProyeccion {
     String getPropietario();
     Double getMediaPuntuacion();
     Long getNumValoraciones();
+    Long getIdFoto();
     String getFotos();
+
 }

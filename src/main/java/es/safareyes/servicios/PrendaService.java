@@ -6,7 +6,14 @@ import es.safareyes.Interfaces.IPerfilRepository;
 import es.safareyes.Interfaces.ISolicitudRepository;
 import es.safareyes.modelos.Solicitud;
 import es.safareyes.conversores.PrendaMapper;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.UUID;
 import es.safareyes.Interfaces.IFotoRepository;
 import es.safareyes.modelos.Foto;
 import es.safareyes.modelos.EstadoPublicacionPrenda;
@@ -28,6 +35,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -39,6 +48,8 @@ public class PrendaService {
     private final PrendaMapper mapper;
     private final ISolicitudRepository solicitudRepository;
     private final IFotoRepository fotoRepository;
+    @Value("${app.upload.dir}")
+    private String directorioFotos;
 
 
     // 1. GET - Listar prendas con filtros
@@ -87,6 +98,21 @@ public class PrendaService {
                 .orElseThrow(() -> new ElementoNoEncontrado(
                         "No se ha encontrado la prenda con ID " + id));
     }
+
+
+    // GET - Consultar las prendas de un perfil
+    public List<PrendaDTO> consultarMisPrendas(Long idPerfil) {
+
+        return repository
+                .findByPerfil_IdPerfilAndEstadoPublicacionNot(
+                        idPerfil,
+                        EstadoPublicacionPrenda.RETIRADA
+                )
+                .stream()
+                .map(mapper::toDTO)
+                .toList();
+    }
+
 
     // 3. POST - Crear una prenda
     @Transactional
@@ -168,50 +194,89 @@ public class PrendaService {
     }
 
 
+
     @Transactional
-    public void agregarFoto(Long idPrenda, String url) {
+    public void agregarFoto(Long idPrenda, MultipartFile archivo)
+            throws IOException {
 
         // Buscar la prenda
         Prenda prenda = repository.findById(idPrenda)
                 .orElseThrow(() -> new ElementoNoEncontrado(
                         "No existe la prenda con ID " + idPrenda));
 
-        // No permitir fotos en prendas retiradas
+        // Comprobar que no esté retirada
         if (prenda.getEstadoPublicacion() ==
                 EstadoPublicacionPrenda.RETIRADA) {
             throw new ResponseStatusException(
                     HttpStatus.UNPROCESSABLE_ENTITY,
-                    "No puedes añadir fotos a una prenda retirada"
-            );
+                    "No puedes añadir fotos a una prenda retirada");
         }
 
-        // Contar las fotos actuales
+        // Comprobar el archivo
+        if (archivo == null || archivo.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Debes seleccionar una fotografía");
+        }
+
+        // Comprobar el tipo de archivo
+        String tipo = archivo.getContentType();
+        String extension;
+
+        if ("image/jpeg".equals(tipo)) {
+            extension = ".jpg";
+        } else if ("image/png".equals(tipo)) {
+            extension = ".png";
+        } else if ("image/webp".equals(tipo)) {
+            extension = ".webp";
+        } else {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "El archivo debe ser JPG, PNG o WEBP");
+        }
+
+        // Comprobar el número de fotografías
         long cantidad = fotoRepository.countByPrenda_IdPrenda(idPrenda);
 
-        // Máximo 5 fotos
         if (cantidad >= 5) {
             throw new ResponseStatusException(
                     HttpStatus.UNPROCESSABLE_ENTITY,
-                    "Una prenda no puede tener más de 5 fotografías"
-            );
+                    "Una prenda no puede tener más de 5 fotografías");
         }
 
-        // Crear la fotografía
+        // Guardar la fotografía en la carpeta
+        Path carpeta = Paths.get(directorioFotos)
+                .toAbsolutePath().normalize();
+
+        Files.createDirectories(carpeta);
+
+        String nombreArchivo = UUID.randomUUID() + extension;
+        Path destino = carpeta.resolve(nombreArchivo);
+
+        archivo.transferTo(destino);
+
+        // Guardar los datos en PostgreSQL
         Foto foto = new Foto();
-        foto.setUrl(url);
+        foto.setUrl(nombreArchivo);
         foto.setOrden((int) cantidad + 1);
         foto.setPrenda(prenda);
+
         fotoRepository.save(foto);
 
-        // Primera foto: publicar la prenda
+        // Si es la primera fotografía, publicar la prenda
         if (cantidad == 0 &&
                 prenda.getEstadoPublicacion() ==
                         EstadoPublicacionPrenda.BORRADOR) {
-            prenda.setEstadoPublicacion(EstadoPublicacionPrenda.DISPONIBLE);
+
+            prenda.setEstadoPublicacion(
+                    EstadoPublicacionPrenda.DISPONIBLE);
+
             prenda.setDisponibilidad(true);
+
             repository.save(prenda);
         }
     }
+
 
 }
 
